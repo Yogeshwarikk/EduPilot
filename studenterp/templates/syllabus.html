@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syllabus - ERP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-building"></i> ERP System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Welcome, {{ session['username'] }}</span>
+                <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+          
+            <nav class="col-md-2 d-none d-md-block bg-light sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('dashboard') }}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#">
+                                <i class="bi bi-journal-text"></i> Syllabus
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('subjects') }}">
+                                <i class="bi bi-book"></i> Subjects
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('attendance') }}">
+                                <i class="bi bi-calendar-check"></i> Attendance
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Syllabus Content (Same as original) -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Fullstack Syllabus</h1>
+                </div>
+                
+                <div class="accordion" id="syllabusAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#corePython">
+                                Python Core
+                            </button>
+                        </h2>
+                        <div id="corePython" class="accordion-collapse collapse show" data-bs-parent="#syllabusAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">Variables, Data Types, Operators</li>
+                                    <li class="list-group-item">Control Flow: if/else, loops</li>
+                                    <li class="list-group-item">Lists, Tuples, Dicts, Sets</li>
+                                    <li class="list-group-item">Functions, Lambda, Recursion</li>
+                                    <li class="list-group-item">File I/O, Exception Handling</li>
+                                    <li class="list-group-item">Modules, Packages</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#advPython">
+                                Advanced Python
+                            </button>
+                        </h2>
+                        <div id="advPython" class="accordion-collapse collapse" data-bs-parent="#syllabusAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">OOP: Classes, Inheritance, Polymorphism</li>
+                                    <li class="list-group-item">Decorators, Generators, Iterators</li>
+                                    <li class="list-group-item">Multithreading, Multiprocessing</li>
+                                    <li class="list-group-item">Context Managers, Metaclasses</li>
+                                    <li class="list-group-item">Collections (deque, Counter), Regex</li>
+                                    <li class="list-group-item">NumPy, Pandas Basics</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#mern">
+                                MERN Stack
+                            </button>
+                        </h2>
+                        <div id="mern" class="accordion-collapse collapse" data-bs-parent="#syllabusAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">MongoDB: CRUD, Aggregation, Mongoose</li>
+                                    <li class="list-group-item">Express.js: Routing, Middleware, APIs</li>
+                                    <li class="list-group-item">React: Components, Hooks, State, Router</li>
+                                    <li class="list-group-item">Node.js: Events, Async, JWT Auth</li>
+                                    <li class="list-group-item">Full MERN: Deployment (Heroku/Netlify)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#fullstack">
+                                Fullstack Python
+                            </button>
+                        </h2>
+                        <div id="fullstack" class="accordion-collapse collapse" data-bs-parent="#syllabusAccordion">
+                            <div class="accordion-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">Flask/Django: Models, Views, Templates</li>
+                                    <li class="list-group-item">REST APIs, Authentication (JWT/OAuth)</li>
+                                    <li class="list-group-item">Frontend: HTML/CSS/JS, React/Angular</li>
+                                    <li class="list-group-item">Databases: MySQL/PostgreSQL/MongoDB</li>
+                                    <li class="list-group-item">Deployment: AWS/Heroku, Docker, CI/CD</li>
+                                    <li class="list-group-item">Testing: Pytest, Selenium</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stats-card-hover:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        .gradient-bg { background: linear-gradient(135deg, #1cc88a 0%, #17a2b8 100%); }
+        .status-badge { font-size: 0.85rem; }
+        .alert { margin-bottom: 1rem; }
+        .text-gray-800 { color: #5a5c69 !important; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success gradient-bg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-calendar-check"></i> Attendance Management
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Welcome, {{ session['username'] }}</span>
+                <a class="nav-link" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                <a class="nav-link" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="h3 mb-4 text-gray-800">
+                    <i class="bi bi-calendar3"></i> Today's Attendance 
+                    <span class="badge bg-success ms-2">{{ today_date }}</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Attendance Stats -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-3 stats-card-hover">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Present</div>
+                                <div class="h4 mb-0 font-weight-bold text-gray-800">{{ present }}</div>
+                                <div class="text-xs text-success">
+                                    {% if total > 0 %}{{ "%.1f"|format((present/total*100)) }}%{% else %}0%{% endif %} attendance
+                                </div>
+                            </div>
+                            <div class="col-auto"><i class="bi bi-check-circle-fill text-success fa-2x"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-danger shadow h-100 py-3 stats-card-hover">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Absent</div>
+                                <div class="h4 mb-0 font-weight-bold text-gray-800">{{ absent }}</div>
+                                <div class="text-xs text-muted">
+                                    {% if total > 0 %}{{ "%.1f"|format((absent/total*100)) }}%{% else %}0%{% endif %} rate
+                                </div>
+                            </div>
+                            <div class="col-auto"><i class="bi bi-x-circle-fill text-danger fa-2x"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-3 stats-card-hover">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Late</div>
+                                <div class="h4 mb-0 font-weight-bold text-gray-800">{{ late }}</div>
+                                <div class="text-xs text-warning">Pending approval</div>
+                            </div>
+                            <div class="col-auto"><i class="bi bi-clock-fill text-warning fa-2x"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-3 stats-card-hover">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Students</div>
+                                <div class="h4 mb-0 font-weight-bold text-gray-800">{{ total }}</div>
+                                <div class="text-xs text-info">
+                                    {% if total > 0 %}{{ "%.1f"|format((present/total*100)) }}%{% else %}0%{% endif %} attendance
+                                </div>
+                            </div>
+                            <div class="col-auto"><i class="bi bi-people-fill text-info fa-2x"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mark Attendance & Charts Row -->
+        <div class="row">
+            <!-- Mark Attendance Form -->
+            <div class="col-xl-4 col-lg-5">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 bg-light">
+                        <h6 class="m-0 font-weight-bold text-success">
+                            <i class="bi bi-check-square"></i> Mark Attendance
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Select Subject</label>
+                                <select name="subject" class="form-select" required>
+                                    <option value="">Choose Subject</option>
+                                    <option value="Python Core">Python Core</option>
+                                    <option value="Advanced Python">Advanced Python</option>
+                                    <option value="MERN Stack">MERN Stack</option>
+                                    <option value="Fullstack">Fullstack</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Student Roll No</label>
+                                <input type="text" name="roll_no" class="form-control" placeholder="e.g., STU001" required>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" name="status" value="Present" class="btn btn-success btn-lg">
+                                    <i class="bi bi-check-lg"></i> Mark Present
+                                </button>
+                                <button type="submit" name="status" value="Absent" class="btn btn-outline-danger btn-lg">
+                                    <i class="bi bi-x-lg"></i> Mark Absent
+                                </button>
+                                <button type="submit" name="status" value="Late" class="btn btn-outline-warning btn-lg">
+                                    <i class="bi bi-clock-lg"></i> Mark Late
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Attendance Chart -->
+            <div class="col-xl-8 col-lg-7">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-success">
+                            <i class="bi bi-graph-up"></i> Monthly Attendance Trend
+                        </h6>
+                        <span class="badge bg-success">Avg: 95%</span>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="monthlyChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Attendance Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header py-3 bg-light">
+                        <h6 class="m-0 font-weight-bold text-success">
+                            <i class="bi bi-table"></i> Today's Attendance Sheet
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>Roll No</th>
+                                        <th>Student Name</th>
+                                        <th>Subject</th>
+                                        <th>Status</th>
+                                        <th>Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>STU001</td>
+                                        <td>Raj Kumar</td>
+                                        <td>Python Core</td>
+                                        <td><span class="badge bg-success status-badge">Present</span></td>
+                                        <td>09:15 AM</td>
+                                        <td><i class="bi bi-pencil text-primary"></i></td>
+                                    </tr>
+                                    <tr>
+                                        <td>STU002</td>
+                                        <td>Priya S</td>
+                                        <td>Python Core</td>
+                                        <td><span class="badge bg-danger status-badge">Absent</span></td>
+                                        <td>-</td>
+                                        <td><i class="bi bi-pencil text-primary"></i></td>
+                                    </tr>
+                                    <tr>
+                                        <td>STU003</td>
+                                        <td>Arun M</td>
+                                        <td>Python Core</td>
+                                        <td><span class="badge bg-warning status-badge">Late</span></td>
+                                        <td>09:45 AM</td>
+                                        <td><i class="bi bi-pencil text-primary"></i></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ✅ FIXED CHART - JavaScript variable for Jinja2 data
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        const todayAttendance = {{ (present/total*100)|round(1) if total > 0 else 95 }};
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan 1', 'Jan 2', 'Jan 3', 'Jan 4', 'Jan 5', 'Jan 6', 'Today'],
+                datasets: [{
+                    label: 'Attendance %',
+                    data: [92, 94, 95, 96, 97, 95, todayAttendance],
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#28a745',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: false,
+                        min: 90,
+                        max: 100,
+                        ticks: { stepSize: 2 }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  full_name VARCHAR(100),
+  phone VARCHAR(20),
+  department VARCHAR(100)
+);
+
+
+CREATE TABLE syllabus (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  subject_code VARCHAR(20),
+  subject_name VARCHAR(100),
+  unit_no INT,
+  topic VARCHAR(255)
+);
+
+-- Create table if not exists
+CREATE TABLE IF NOT EXISTS subjects (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100),
+  description TEXT,
+  duration INT,
+  trainer VARCHAR(50),
+  level VARCHAR(20)
+);
+
+-- Insert 5 subjects
+INSERT INTO subjects (name, description, duration, trainer, level) VALUES
+('Python Core', 'Variables, Data Types, Loops, Functions, OOP Basics, File Handling', 40, 'Your Name', 'Beginner'),
+('Advanced Python', 'Decorators, Generators, Multithreading, NumPy, Pandas, APIs', 50, 'Your Name', 'Intermediate'),
+('Django & Flask', 'Web Frameworks, ORM, Authentication, REST APIs, Deployment', 60, 'Your Name', 'Intermediate'),
+('MERN Stack', 'MongoDB, Express, React, Node.js - Fullstack Development', 80, 'Your Name', 'Advanced'),
+('AWS Cloud', 'EC2, S3, IAM, Route53, Deploy Fullstack Apps, Certification Prep', 30, 'Your Name', 'Certification');
+
+-- Verify
+SELECT * FROM subjects;
+
+-- Students table (required for attendance)
+CREATE TABLE students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    roll_no VARCHAR(20) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100),
+    phone VARCHAR(15),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Attendance table
+CREATE TABLE attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    roll_no VARCHAR(20) NOT NULL,
+    student_name VARCHAR(100) NOT NULL,
+    subject VARCHAR(50) NOT NULL,
+    status ENUM('Present', 'Absent', 'Late') NOT NULL,
+    attendance_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_date DATE NOT NULL,
+    created_by VARCHAR(50) DEFAULT 'admin',
+    INDEX idx_roll_no (roll_no),
+    INDEX idx_date_subject (created_date, subject)
+);
+
+-- Insert sample students
+INSERT INTO students (roll_no, name) VALUES 
+('STU001', 'Raj Kumar'),
+('STU002', 'Priya S'),
+('STU003', 'Arun M');
+
+
+
+db name= erp_db
